@@ -28,6 +28,9 @@ import { StringSettings } from "./DeviceSettings";
 import { useThrottled } from "./Lights";
 import { SLOTS, useTransitionThumbs } from "./Settings";
 
+/** Light groups, by `Fixture.group`. */
+const GROUPS = ["A", "B", "C", "D"];
+
 const MIN_SCALE = 0.25;
 const MAX_SCALE = 4;
 
@@ -232,6 +235,20 @@ function LedSettings({ fixture }: { fixture: Fixture }) {
               />
             </Field>
           )}
+          <Field
+            label="Group"
+            hint="Lights in a group show the same playlist effect together; other groups pick different ones."
+          >
+            <Select
+              label="Group"
+              value={String(draft.group)}
+              options={GROUPS.map((g, i) => ({
+                value: String(i),
+                label: `Group ${g}`,
+              }))}
+              onChange={(v) => setDraft({ ...draft, group: Number(v) })}
+            />
+          </Field>
           <div className="space-y-1.5 sm:col-span-2">
             <div className="flex justify-between text-[13px] font-medium text-soft">
               <span>Effect size</span>

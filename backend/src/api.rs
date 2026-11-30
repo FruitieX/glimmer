@@ -6,8 +6,8 @@ use crate::{
     db,
     engine::Command,
     model::{
-        Device, Fixture, FixtureState, Look, Playlist, PlaylistEntry, Preset, ScriptKind,
-        ScriptSource, Season, Settings, Slot, TransitionChoice, TransitionSpec, slug,
+        Device, Fixture, FixtureState, Look, MAX_GROUP, Playlist, PlaylistEntry, Preset,
+        ScriptKind, ScriptSource, Season, Settings, Slot, TransitionChoice, TransitionSpec, slug,
     },
     playlist, proposals,
     script::Scripts,
@@ -404,7 +404,10 @@ async fn update_fixture(
     if body.name.trim().is_empty() {
         return Err(ApiError::bad("Give the light a name."));
     }
-    let device = {
+    if body.group > MAX_GROUP {
+        return Err(ApiError::bad("Pick one of the light groups."));
+    }
+    let (device, regrouped) = {
         let db = s.app.db()?;
         let (old, state) =
             db::fixture(&db, &id)?.ok_or_else(|| ApiError::not_found("The light"))?;
@@ -414,12 +417,15 @@ async fn update_fixture(
         check_range(&device, &body)?;
         check_transitions(&db, body.transitions.own())?;
         db::save_fixture(&db, &body, &state)?;
-        device.id
+        (device.id, old.group != body.group)
     };
     let app = s.app.clone();
     blocking(move || app.sync_device(&device, false)).await?;
     // Opting out of seasonal playlists ends one that's on right away.
     s.app.run_schedules(playlist::today())?;
+    if regrouped {
+        s.app.regroup(&id)?;
+    }
     s.app.changed();
     Ok(Json(body))
 }

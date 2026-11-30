@@ -320,6 +320,7 @@ mod tests {
             sort: 0,
             seasonal: true,
             scale: 1.0,
+            group: 0,
         }
     }
 

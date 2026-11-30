@@ -156,6 +156,12 @@ export interface Fixture {
   seasonal: boolean;
   /** Effect size: above 1 features look bigger, below 1 smaller (0.25..4). */
   scale: number;
+  /**
+   * Light group (0 = A … 3 = D): lights in the same group play a shared
+   * playlist in step, other groups play it on their own and avoid showing
+   * the same effect.
+   */
+  group: number;
 }
 
 export type Slot = "on" | "off" | "change";

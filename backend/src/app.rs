@@ -18,7 +18,7 @@ use rusqlite::Connection;
 use serde::Deserialize;
 use serde_json::Value;
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     sync::{Arc, Mutex, MutexGuard},
     time::Duration,
 };
@@ -129,6 +129,7 @@ pub fn new_fixture(id: &str, device: &Device, start: usize, count: usize, sort: 
         sort,
         seasonal: true,
         scale: 1.0,
+        group: 0,
     }
 }
 
@@ -481,24 +482,40 @@ impl App {
             runs.remove(fixture);
             return Ok(None);
         };
+        let group = db::fixture(db, fixture)?.map_or(0, |(f, _)| f.group);
         let rng = &mut rand::rng();
-        let own = runs.remove(fixture).filter(|r| r.playlist == playlist_id);
-        // Lights on the same playlist stay in step: one joining it, or one
-        // whose turn ends after another's already moved on, takes that run.
+        let own = runs
+            .remove(fixture)
+            .filter(|r| r.playlist == playlist_id && r.group == group);
+        // Lights in the same group on the same playlist stay in step: one
+        // joining it, or one whose turn ends after another's already moved
+        // on, takes that run.
         let leader = runs
             .values()
-            .filter(|r| r.playlist == playlist_id)
+            .filter(|r| r.playlist == playlist_id && r.group == group)
             .filter(|r| own.as_ref().is_none_or(|o| r.started > o.started))
             .max_by_key(|r| r.started)
             .cloned();
+        let following = leader.is_some();
         let run = match (leader, own) {
             (Some(run), _) => Some(run),
             (None, Some(mut run)) => run.advance(list, rng).then_some(run),
-            (None, None) => Run::start(list, rng),
+            (None, None) => Run::start(list, rng).map(|mut r| {
+                r.group = group;
+                r
+            }),
         };
         let Some(mut run) = run else {
             return Ok(None);
         };
+        // Other groups on this playlist show something else, while there's
+        // anything else to show.
+        let elsewhere: HashSet<String> = runs
+            .values()
+            .filter(|r| !following && r.playlist == playlist_id && r.group != group)
+            .filter_map(|r| r.current().map(|e| e.script_id.clone()))
+            .collect();
+        let mut fallback = None;
         for _ in 0..list.entries.len() {
             if let Some(look) = run
                 .current()
@@ -506,12 +523,18 @@ impl App {
                 .transpose()?
                 .flatten()
             {
-                runs.insert(fixture.to_string(), run);
-                return Ok(Some(look));
+                if !elsewhere.contains(&look.script_id) {
+                    runs.insert(fixture.to_string(), run);
+                    return Ok(Some(look));
+                }
+                fallback.get_or_insert((run.clone(), look));
             }
             run.advance(list, rng);
         }
-        Ok(None)
+        Ok(fallback.map(|(run, look)| {
+            runs.insert(fixture.to_string(), run);
+            look
+        }))
     }
 
     /// Starts a fixture's playlist from the beginning, if it has one and is on.
@@ -568,6 +591,13 @@ impl App {
             self.advance_playlist(&id)?;
         }
         Ok(())
+    }
+
+    /// Moves a light that changed group over to its new group's playlist
+    /// run (or a run of its own), right away.
+    pub fn regroup(&self, id: &str) -> Result<(), String> {
+        self.runs.lock().map_err(|e| e.to_string())?.remove(id);
+        self.advance_playlist(id)
     }
 
     /// Shows a fixture's next playlist entry with the playlist's transitions
@@ -1283,6 +1313,46 @@ mod tests {
         let tree = app.fixture("Tree").unwrap().1;
         assert_eq!(tree.look.script_id, "aurora");
         assert_eq!(state(&app).look.script_id, "aurora");
+    }
+
+    #[test]
+    fn light_groups_play_a_playlist_separately() {
+        let (_dir, app) = app();
+        {
+            let db = app.db().unwrap();
+            let device = db::device(&db, "curtain").unwrap().unwrap();
+            let mut tree = new_fixture("Tree", &device, 10, 0, 2);
+            tree.group = 1;
+            db::save_fixture(&db, &tree, &FixtureState::default()).unwrap();
+        }
+        set(&app, json!({"playlist": "calm", "power": true})).unwrap();
+        assert_eq!(state(&app).look.script_id, "aurora");
+        // The other group starts on its own and skips what the curtain shows.
+        let tree = app
+            .set_state(
+                "Tree",
+                serde_json::from_value(json!({"playlist": "calm", "power": true})).unwrap(),
+            )
+            .unwrap();
+        assert_eq!(tree.look.script_id, "plasma");
+        // Moving on, each avoids the other's effect.
+        app.advance_playlist("Curtain").unwrap();
+        assert_eq!(
+            state(&app).look.script_id,
+            "aurora",
+            "plasma is on the tree"
+        );
+        app.advance_playlist("Tree").unwrap();
+        assert_eq!(app.fixture("Tree").unwrap().1.look.script_id, "plasma");
+        // Joining the curtain's group follows its run.
+        {
+            let db = app.db().unwrap();
+            let (mut tree, s) = db::fixture(&db, "Tree").unwrap().unwrap();
+            tree.group = 0;
+            db::save_fixture(&db, &tree, &s).unwrap();
+        }
+        app.regroup("Tree").unwrap();
+        assert_eq!(app.fixture("Tree").unwrap().1.look.script_id, "aurora");
     }
 
     #[test]

@@ -537,14 +537,20 @@ try {
     await size.focus();
     for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowRight");
     await page.getByText("2×", { exact: true }).waitFor();
+    await page.getByRole("combobox", { name: "Group" }).selectOption("1");
     await page
       .getByRole("button", { name: "Save", exact: true })
       .first()
       .click();
-    await until("the layout and size to save", async () => {
+    await until("the layout, size and group to save", async () => {
       const f = await getFixture();
-      return f.layout.kind === "along" && f.scale === 2;
+      return f.layout.kind === "along" && f.scale === 2 && f.group === 1;
     });
+    const noGroup = await page.request.put(curtainUrl, {
+      headers: { Origin: origin },
+      data: { ...(await getFixture()), group: 9 },
+    });
+    assert.equal(noGroup.status(), 400, "no such light group");
     assert.deepEqual(
       (await getFixture()).transitions.on.length,
       3,
@@ -552,7 +558,12 @@ try {
     );
     const back = await page.request.put(curtainUrl, {
       headers: { Origin: origin },
-      data: { ...(await getFixture()), layout: before.layout, scale: 1 },
+      data: {
+        ...(await getFixture()),
+        layout: before.layout,
+        scale: 1,
+        group: 0,
+      },
     });
     assert.ok(back.ok(), "back to the mapped layout");
   }

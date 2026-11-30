@@ -188,6 +188,8 @@ fn enabled(p: &Playlist) -> Vec<(usize, PlaylistEntry)> {
 #[derive(Clone)]
 pub struct Run {
     pub playlist: String,
+    /// The light group playing it (`Fixture::group`).
+    pub group: u8,
     /// The enabled entries when the order was made, to notice edits.
     entries: Vec<(usize, PlaylistEntry)>,
     shuffle: bool,
@@ -205,6 +207,7 @@ impl Run {
         }
         Some(Self {
             playlist: playlist.id.clone(),
+            group: 0,
             seq: cycle(entries.len(), playlist.shuffle, None, rng),
             entries,
             shuffle: playlist.shuffle,
@@ -253,7 +256,10 @@ impl Run {
         if playlist.id != self.playlist {
             return match Self::start(playlist, rng) {
                 Some(run) => {
-                    *self = run;
+                    *self = Self {
+                        group: self.group,
+                        ..run
+                    };
                     true
                 }
                 None => false,

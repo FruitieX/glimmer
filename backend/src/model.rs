@@ -93,7 +93,15 @@ pub struct Fixture {
     /// below 1 smaller. 0.25..4.
     #[serde(default = "one")]
     pub scale: f32,
+    /// Lights in the same group (0 = A, up to `MAX_GROUP`) play a shared
+    /// playlist in step; other groups play it on their own, avoiding the
+    /// effect this group shows.
+    #[serde(default)]
+    pub group: u8,
 }
+
+/// The last light group (D).
+pub const MAX_GROUP: u8 = 3;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
