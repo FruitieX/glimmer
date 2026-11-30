@@ -5,7 +5,7 @@
 //! from a single thread. Every call into JavaScript runs under a time budget,
 //! so a runaway script raises an error instead of stalling the lights.
 
-use crate::layout::FixtureLayout;
+use crate::{layout::FixtureLayout, model::EffectDefaults};
 use rquickjs::{Context, Ctx, Function, Module, Object, Runtime, TypedArray, Value};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -50,6 +50,10 @@ pub struct Meta {
     /// Group shown in the app, e.g. "Seasonal".
     #[serde(default)]
     pub category: String,
+    /// The holiday or season a seasonal effect belongs to, e.g. "Christmas";
+    /// the app groups seasonal effects by it.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub season: String,
     /// Rendered at several sub-LED offsets and averaged (stateless effects only).
     #[serde(default)]
     pub antialias: bool,
@@ -90,6 +94,54 @@ pub fn is_hex_color(s: &str) -> bool {
 }
 
 impl Meta {
+    /// Makes the user's own defaults the params' and colour slots' defaults,
+    /// where they still fit the script.
+    pub fn apply_defaults(&mut self, d: &EffectDefaults) {
+        for (k, v) in &d.params {
+            if let Some(p) = self.params.get_mut(k)
+                && param_problem(p, v).is_none()
+                && let Some(p) = p.as_object_mut()
+            {
+                p.insert("default".into(), v.clone());
+            }
+        }
+        for slot in &mut self.colors {
+            if let Some(c) = d.colors.get(&slot.id).filter(|c| is_hex_color(c)) {
+                slot.default = c.to_ascii_lowercase();
+            }
+        }
+    }
+
+    /// The user's defaults that make `params` and `colors` (one per slot)
+    /// the defaults, keeping only what differs from this meta's.
+    pub fn defaults_from(
+        &self,
+        params: &serde_json::Map<String, serde_json::Value>,
+        colors: &[String],
+    ) -> Result<EffectDefaults, String> {
+        let mut d = EffectDefaults::default();
+        for (k, v) in params {
+            let Some(param) = self.params.get(k) else {
+                continue;
+            };
+            if let Some(problem) = param_problem(param, v) {
+                return Err(format!("{k} {problem}"));
+            }
+            if param.get("default") != Some(v) {
+                d.params.insert(k.clone(), v.clone());
+            }
+        }
+        for (slot, c) in self.colors.iter().zip(colors) {
+            if !is_hex_color(c) {
+                return Err(format!("{c} is not a colour like #ff8800"));
+            }
+            if !c.eq_ignore_ascii_case(&slot.default) {
+                d.colors.insert(slot.id.clone(), c.to_ascii_lowercase());
+            }
+        }
+        Ok(d)
+    }
+
     /// What is wrong with each of `meta.looks`: settings the effect doesn't
     /// have or values it doesn't allow, or the wrong number of colours.
     pub fn look_problems(&self) -> Vec<String> {

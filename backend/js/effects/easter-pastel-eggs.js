@@ -2,6 +2,7 @@ export const meta = {
   name: "Easter pastel eggs",
   description: "Painted Easter eggs in soft pastels, their zigzag bands turning slowly as if the eggs were spinning.",
   category: "Seasonal",
+  season: "Easter",
   colors: [
     { id: "pink", label: "Pink", default: "#ff9ac0" },
     { id: "blue", label: "Blue", default: "#8ad4ff" },

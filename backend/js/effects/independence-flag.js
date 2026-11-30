@@ -2,6 +2,7 @@ export const meta = {
   name: "Independence Day flag",
   description: "The blue-cross flag of Finland rippling gently in the wind.",
   category: "Seasonal",
+  season: "Independence Day",
   colors: [
     { id: "blue", label: "Cross", default: "#0a3c9c" },
     { id: "white", label: "Field", default: "#f2f6ff" },

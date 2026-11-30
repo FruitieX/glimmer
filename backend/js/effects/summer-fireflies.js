@@ -2,6 +2,7 @@ export const meta = {
   name: "Summer fireflies",
   description: "Fireflies wandering and blinking softly on a warm summer night.",
   category: "Seasonal",
+  season: "Summer",
   colors: [
     { id: "fly", label: "Fireflies", default: "#c6ff3a" },
     { id: "core", label: "Bright core", default: "#fff6b0" },

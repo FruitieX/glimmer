@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas gingerbread glow",
   description: "A cosy gingerbread house with white icing, candy trim and warm candle-lit windows on a snowy night.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "gingerbread", label: "Gingerbread", default: "#9a4a14" },
     { id: "icing", label: "Icing", default: "#fff6ec" },

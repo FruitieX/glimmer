@@ -322,13 +322,32 @@ pub struct Builtin {
     pub id: &'static str,
     pub name: &'static str,
     pub season: Option<Season>,
-    /// Built-in effects whose id starts with this belong to the playlist,
-    /// including ones added in later versions.
-    pub prefix: Option<&'static str>,
-    /// Effects for a playlist without a prefix.
-    pub scripts: &'static [&'static str],
+    /// Which built-in effects belong to it, including ones added in later
+    /// versions.
+    pub pick: Pick,
     pub duration_s: f64,
 }
+
+pub enum Pick {
+    /// Effects whose id starts with this.
+    Prefix(&'static str),
+    /// Every effect that belongs to no seasonal playlist, except these.
+    Unseasonal { except: &'static [&'static str] },
+}
+
+/// Built-in effects left out of Everyday: a single still colour, and ones
+/// that flash or move too busily to have on in the background all day.
+const NOT_EVERYDAY: &[&str] = &[
+    "solid",
+    "thunderstorm",
+    "fireworks",
+    "warp-speed",
+    "digital-rain",
+    "breakout",
+    "pong",
+    "snake",
+    "falling-blocks",
+];
 
 fn dates(from: &str, to: &str) -> Option<Season> {
     Some(Season::Dates {
@@ -342,8 +361,7 @@ pub fn builtins() -> Vec<Builtin> {
         id,
         name,
         season,
-        prefix: Some(prefix),
-        scripts: &[],
+        pick: Pick::Prefix(prefix),
         duration_s: 150.0,
     };
     vec![
@@ -390,41 +408,20 @@ pub fn builtins() -> Vec<Builtin> {
             id: "everyday",
             name: "Everyday",
             season: None,
-            prefix: None,
-            scripts: &[
-                "candle",
-                "aurora",
-                "palette-drift",
-                "lava-lamp",
-                "ocean",
-                "aurora-rays",
-                "twinkle",
-                "drifting-clouds",
-                "campfire-embers",
-                "surf",
-                "colour-waves",
-                "gradient",
-                "kaleidoscope",
-                "morphing-tiles",
-                "radial-bloom",
-                "angled-stripes",
-                "interference",
-                "liquid-marble",
-                "plasma",
-                "ribbons",
-                "ripple",
-                "silk",
-                "warped-plasma",
-                "fractal-clouds",
-                "julia-morph",
-                "bubbles",
-                "pendulum-wave",
-                "fluid",
-                "reaction-diffusion",
-            ],
+            pick: Pick::Unseasonal {
+                except: NOT_EVERYDAY,
+            },
             duration_s: 180.0,
         },
     ]
+}
+
+/// Whether a built-in effect belongs to one of the seasonal playlists.
+fn seasonal(id: &str) -> bool {
+    builtins().iter().any(|b| match b.pick {
+        Pick::Prefix(prefix) => id.starts_with(prefix),
+        Pick::Unseasonal { .. } => false,
+    })
 }
 
 impl Builtin {
@@ -443,9 +440,9 @@ impl Builtin {
     pub fn scripts<'a>(&self, effects: &'a [String]) -> Vec<&'a String> {
         effects
             .iter()
-            .filter(|id| match self.prefix {
-                Some(prefix) => id.starts_with(prefix),
-                None => self.scripts.contains(&id.as_str()),
+            .filter(|id| match self.pick {
+                Pick::Prefix(prefix) => id.starts_with(prefix),
+                Pick::Unseasonal { except } => !seasonal(id) && !except.contains(&id.as_str()),
             })
             .collect()
     }
@@ -586,10 +583,14 @@ mod tests {
                 .iter()
                 .all(|e| e.script_id.starts_with("halloween-"))
         );
-        assert_eq!(
-            p.iter().find(|p| p.id == "everyday").unwrap().entries.len(),
-            29
-        );
+        let everyday = p.iter().find(|p| p.id == "everyday").unwrap();
+        assert!(everyday.entries.len() >= 45);
+        for id in ["candle", "aurora", "plasma", "game-of-life", "rainbow"] {
+            assert!(everyday.entries.iter().any(|e| e.script_id == id), "{id}");
+        }
+        for id in ["solid", "thunderstorm", "xmas-candy-cane", "winter-frost"] {
+            assert!(!everyday.entries.iter().any(|e| e.script_id == id), "{id}");
+        }
     }
 
     #[test]

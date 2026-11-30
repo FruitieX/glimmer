@@ -2,6 +2,7 @@ export const meta = {
   name: "Spring meadow bloom",
   description: "Flowers opening and closing in turn over swaying spring grass, under a soft morning sky.",
   category: "Seasonal",
+  season: "Spring",
   colors: [
     { id: "flower1", label: "Flowers", default: "#ff6ec0" },
     { id: "flower2", label: "Flowers 2", default: "#b07aff" },

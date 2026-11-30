@@ -2,6 +2,7 @@ export const meta = {
   name: "New Year glitter",
   description: "Gold and silver glitter twinkling over a midnight-blue sheen that slowly sweeps across. Elegant and calm.",
   category: "Seasonal",
+  season: "New Year",
   colors: [
     { id: "gold", label: "Gold", default: "#ffc850" },
     { id: "silver", label: "Silver", default: "#e4ecff" },

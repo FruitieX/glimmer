@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas tinsel shimmer",
   description: "Strands of gold, silver and red tinsel swaying and flashing as light runs over them. Lively.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "gold", label: "Gold", default: "#ffb830" },
     { id: "silver", label: "Silver", default: "#c8d8ff" },

@@ -2,6 +2,7 @@ export const meta = {
   name: "Vappu balloons",
   description: "Bright May Day balloons bobbing as they float up into a spring sky.",
   category: "Seasonal",
+  season: "Vappu",
   colors: [
     { id: "a", label: "Balloon 1", default: "#ff1e3c" },
     { id: "b", label: "Balloon 2", default: "#ffd21a" },

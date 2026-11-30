@@ -2,6 +2,7 @@ export const meta = {
   name: "Valentine floating hearts",
   description: "Pink and red hearts gently beating as they float upwards (or drift along a string) through a warm rosy glow.",
   category: "Seasonal",
+  season: "Valentine's",
   colors: [
     { id: "heart", label: "Hearts", default: "#ff1e50" },
     { id: "heart2", label: "Hearts 2", default: "#ff78b4" },

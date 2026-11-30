@@ -2,6 +2,7 @@ export const meta = {
   name: "Halloween spider web",
   description: "A dewy spider web glinting in the moonlight while a red-eyed spider lowers itself on a thread and climbs back up.",
   category: "Seasonal",
+  season: "Halloween",
   colors: [
     { id: "web", label: "Web", default: "#b4a8ff" },
     { id: "dew", label: "Dew", default: "#f0f4ff" },

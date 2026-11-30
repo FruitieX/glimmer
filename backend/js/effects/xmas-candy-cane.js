@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas candy cane",
   description: "Red and white candy-cane stripes spiralling round and round.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "red", label: "Stripe", default: "#ff0a1e" },
     { id: "white", label: "Cane", default: "#fff0e6" },

@@ -2,6 +2,7 @@ export const meta = {
   name: "New Year countdown sparkle",
   description: "Ten golden steps light up one per second with sparkles building, then midnight bursts into colour and drifting glitter.",
   category: "Seasonal",
+  season: "New Year",
   colors: [
     { id: "gold", label: "Countdown", default: "#ffc23a" },
     { id: "burst1", label: "Burst", default: "#ff3c8c" },

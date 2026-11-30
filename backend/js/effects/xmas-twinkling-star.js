@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas twinkling star",
   description: "A golden five-pointed star slowly turning and shimmering in a sky of tiny twinkling stars.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "star", label: "Star", default: "#ffc83c" },
     { id: "core", label: "Centre", default: "#fff4cc" },

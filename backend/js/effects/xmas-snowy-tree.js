@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas snowy tree",
   description: "A snow-dusted tree with twinkling baubles and a glowing star; a bauble garland on a long string.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "tree", label: "Tree", default: "#0b8a2e" },
     { id: "bauble1", label: "Baubles", default: "#ff1e1e" },

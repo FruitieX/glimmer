@@ -2,6 +2,7 @@ export const meta = {
   name: "Halloween ghosts",
   description: "Pale ghosts with wavy hems drifting through a dark purple night.",
   category: "Seasonal",
+  season: "Halloween",
   colors: [
     { id: "ghost", label: "Ghosts", default: "#d8f0ff" },
     { id: "glow", label: "Ghostly glow", default: "#5cffc8" },

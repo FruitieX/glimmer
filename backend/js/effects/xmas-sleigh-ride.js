@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas sleigh ride",
   description: "Santa's sleigh and a red-nosed reindeer sweeping across the starry sky, trailing golden sparkles.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "sky", label: "Sky", default: "#030a24" },
     { id: "trail", label: "Sparkle trail", default: "#ffd070" },

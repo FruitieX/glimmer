@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas classic lights",
   description: "Old-fashioned multicolour Christmas bulbs that glow, fade and twinkle.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "red", label: "Red", default: "#ff2a0a" },
     { id: "green", label: "Green", default: "#14d23c" },

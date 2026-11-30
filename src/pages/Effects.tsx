@@ -7,7 +7,11 @@ import {
   type ScriptInfo,
   type ScriptKind,
 } from "../api";
-import { CategoryChips, groupByCategory } from "../components/Categories";
+import {
+  CategoryChips,
+  CategoryGrid,
+  groupByCategory,
+} from "../components/Categories";
 import { useApp, useRoute } from "../main";
 import { GRID, useGallery, type Gallery } from "../live";
 import { EffectCard } from "../components/EffectCard";
@@ -115,7 +119,13 @@ export function EffectsPage() {
         .map(([c, scripts]) => (
           <section key={c} className="space-y-3">
             <h2 className={heading}>{c}</h2>
-            <Grid scripts={scripts} frames={effectFrames} layout={layout} />
+            <CategoryGrid
+              category={c}
+              scripts={scripts}
+              grid={(list) => (
+                <Grid scripts={list} frames={effectFrames} layout={layout} />
+              )}
+            />
           </section>
         ))}
       {(category === "All" || category === "Transitions") && (

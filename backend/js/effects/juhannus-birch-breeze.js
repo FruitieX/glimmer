@@ -2,6 +2,7 @@ export const meta = {
   name: "Juhannus birch breeze",
   description: "White birch trunks under fresh green leaves fluttering in a light midsummer breeze, sunlight dappling through.",
   category: "Seasonal",
+  season: "Juhannus",
   colors: [
     { id: "leaves", label: "Leaves", default: "#48c832" },
     { id: "sun", label: "Sunlight", default: "#fff0a0" },

@@ -224,6 +224,49 @@ try {
       plasma.meta.colors.map((c) => c.default),
     );
 
+    // The settings shown can become the effect's own defaults: "Default"
+    // then shows them, and new looks start from them, until reset.
+    const plasmaInfo = async () =>
+      (
+        await (await page.request.get(`${origin}/api/state`)).json()
+      ).scripts.find((s) => s.id === "plasma");
+    await looks.getByRole("button", { name: look.name, exact: true }).click();
+    await page.getByRole("button", { name: "Make these the defaults" }).click();
+    await until(
+      "own defaults",
+      async () => (await plasmaInfo()).customDefaults,
+    );
+    assert.deepEqual(
+      (await plasmaInfo()).meta.colors.map((c) => c.default),
+      look.colors,
+    );
+    await until(
+      "the Default chip to light up",
+      async () =>
+        (await looks
+          .getByRole("button", { name: "Default", exact: true })
+          .getAttribute("aria-pressed")) === "true",
+    );
+    await delay(500);
+    await page.screenshot({ path: `${shots}/light-defaults.png` });
+    const picked = await page.request.post(lightUrl, {
+      headers: { Origin: origin },
+      data: { params: {}, replaceParams: true },
+    });
+    assert.ok(picked.ok());
+    for (const [k, v] of Object.entries(look.params))
+      assert.equal((await current()).look.params[k], v, `own default ${k}`);
+    await page.getByRole("button", { name: "Original defaults" }).click();
+    await until("original defaults", async () => {
+      const info = await plasmaInfo();
+      return !info.customDefaults;
+    });
+    await looks.getByRole("button", { name: "Default", exact: true }).click();
+    await until(
+      "the defaults",
+      async () => JSON.stringify((await current()).look.params) === "{}",
+    );
+
     // Ask AI for settings: proposed looks show as cards with live
     // previews, and nothing changes until one is tried or saved.
     const before = await current();
@@ -890,6 +933,12 @@ try {
     `streamed ${thumbs.size} of ${effectCount} thumbnails`,
   );
   await page.screenshot({ path: `${shots}/effects-phone.png` });
+  // Seasonal effects are grouped by season.
+  await page.getByRole("button", { name: /^Seasonal/ }).click();
+  await page.getByRole("heading", { name: /^Christmas/ }).waitFor();
+  await page.getByRole("heading", { name: /^Juhannus/ }).waitFor();
+  await page.screenshot({ path: `${shots}/effects-seasonal-phone.png` });
+  await page.getByRole("button", { name: /^All/ }).click();
 
   // A hidden tab drops its frame streams and picks them up when shown again
   // (this page has two galleries: effects and transitions).

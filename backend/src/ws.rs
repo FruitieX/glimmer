@@ -387,11 +387,11 @@ pub async fn gallery(
 /// What the gallery thread is rendering: kind, (script id, key) pairs, LED count, start.
 type GalleryRun = (ScriptKind, Vec<(String, String)>, usize, Instant);
 
-type GalleryJob = (
-    ScriptKind,
-    Vec<crate::model::ScriptSource>,
-    layout::FixtureLayout,
-);
+/// A script to render, with the params and colours it shows by default
+/// (the user's own defaults, when they set any).
+type GallerySource = (crate::model::ScriptSource, Value, Vec<Rgb>);
+
+type GalleryJob = (ScriptKind, Vec<GallerySource>, layout::FixtureLayout);
 
 enum GalleryMsg {
     Job(GalleryJob),
@@ -426,7 +426,20 @@ async fn gallery_socket(s: Server, socket: WebSocket) {
                             .ok()?
                             .into_iter()
                             .filter(|i| i.kind == req.kind)
-                            .filter_map(|i| db::script_source(&db, &i.id, None).ok().flatten())
+                            .filter_map(|i| {
+                                let source = db::script_source(&db, &i.id, None).ok().flatten()?;
+                                let params = i
+                                    .custom_defaults
+                                    .map(|d| Value::Object(d.params))
+                                    .unwrap_or_else(|| json!({}));
+                                let colors = i
+                                    .meta
+                                    .colors
+                                    .iter()
+                                    .filter_map(|c| color::parse_hex(&c.default))
+                                    .collect();
+                                Some((source, params, colors))
+                            })
                             .collect();
                         let layout = req
                             .fixture_id
@@ -490,11 +503,21 @@ fn gallery_thread(rx: mpsc::Receiver<GalleryMsg>, tx: tokio::sync::mpsc::Sender<
                     ScriptKind::Transition => Scripts::transition_layout("l"),
                     _ => "l".to_string(),
                 };
-                for source in sources {
+                for (source, params, colors) in sources {
                     let key = source.key();
                     if let Ok(m) = rt.register(&key, &source.source)
                         && rt
-                            .create(&key, &key, &on, &json!({}), &defaults(&m))
+                            .create(
+                                &key,
+                                &key,
+                                &on,
+                                &params,
+                                &if colors.len() == m.colors.len() {
+                                    colors
+                                } else {
+                                    defaults(&m)
+                                },
+                            )
                             .is_ok()
                     {
                         ready.push((source.id.clone(), key));

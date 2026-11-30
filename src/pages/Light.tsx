@@ -6,6 +6,8 @@ import {
   Check,
   ListMusic,
   Pencil,
+  Pin,
+  RotateCcw,
   Settings2,
   Sparkles,
   Square,
@@ -17,6 +19,7 @@ import {
   colorValues,
   dayLabel,
   del,
+  isLook,
   paramValues,
   post,
   put,
@@ -29,13 +32,14 @@ import { EffectCard } from "../components/EffectCard";
 import {
   categoryOf,
   CategoryChips,
+  CategoryGrid,
   groupByCategory,
 } from "../components/Categories";
 import { PlaylistCard } from "./Playlists";
 import { Link, useApp } from "../main";
 import { Mirror } from "../components/Mirror";
 import { ColorControls, ParamControls } from "../components/controls";
-import { LookChips } from "../components/Looks";
+import { defaultLook, LookChips } from "../components/Looks";
 import {
   Badge,
   Button,
@@ -112,14 +116,11 @@ function Light({
         colors: entry.colors ?? [],
       })
     : undefined;
+  // Both with the effect's defaults (the user's own, if set) filled in.
   const tweaked =
     !!entryLook &&
     entryLook.scriptId === item.state.look.scriptId &&
-    (sameJson(entryLook.params, item.state.look.params) === false ||
-      sameJson(
-        entryLook.colors.map((c) => c.toLowerCase()),
-        item.state.look.colors.map((c) => c.toLowerCase()),
-      ) === false);
+    !isLook(meta, entryLook, item.state.look.params, item.state.look.colors);
 
   // Local copies so sliders feel instant; the server echo replaces them.
   const [power, setPower] = useState(item.state.power);
@@ -351,58 +352,65 @@ function Light({
           onChange={setCategory}
           all={false}
         />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {layout?.points.length && category === "Playlists"
-            ? state.playlists.map((p) => {
-                const active = p.id === item.state.playlistId;
-                return (
-                  <PlaylistCard
-                    key={p.id}
-                    playlist={p}
-                    frames={gallery}
-                    layout={layout}
-                    active={active}
-                    onClick={() =>
-                      !active &&
-                      run(() => send({ playlist: p.id, power: true }))
-                    }
-                  />
-                );
-              })
-            : null}
-          {layout?.points.length && category !== "Playlists"
-            ? (groups.find(([c]) => c === category)?.[1] ?? []).map((e) => {
-                // The effect on now; while a playlist plays, "Stop playlist"
-                // keeps it instead of tapping it here.
-                const active = e.id === item.state.look.scriptId;
-                return (
-                  <EffectCard
-                    key={e.id}
-                    script={e}
-                    frames={gallery}
-                    layout={layout}
-                    active={active}
-                    badge={
-                      active ? (
-                        <Check size={16} className="shrink-0 text-glow" />
-                      ) : (
-                        !e.builtin && (
-                          <Sparkles
-                            size={14}
-                            className="shrink-0 text-glow-2"
-                          />
+        {layout?.points.length && category === "Playlists" ? (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {state.playlists.map((p) => {
+              const active = p.id === item.state.playlistId;
+              return (
+                <PlaylistCard
+                  key={p.id}
+                  playlist={p}
+                  frames={gallery}
+                  layout={layout}
+                  active={active}
+                  onClick={() =>
+                    !active && run(() => send({ playlist: p.id, power: true }))
+                  }
+                />
+              );
+            })}
+          </div>
+        ) : null}
+        {layout?.points.length && category !== "Playlists" ? (
+          <CategoryGrid
+            category={category}
+            scripts={groups.find(([c]) => c === category)?.[1] ?? []}
+            grid={(list) => (
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {list.map((e) => {
+                  // The effect on now; while a playlist plays, "Stop playlist"
+                  // keeps it instead of tapping it here.
+                  const active = e.id === item.state.look.scriptId;
+                  return (
+                    <EffectCard
+                      key={e.id}
+                      script={e}
+                      frames={gallery}
+                      layout={layout}
+                      active={active}
+                      badge={
+                        active ? (
+                          <Check size={16} className="shrink-0 text-glow" />
+                        ) : (
+                          !e.builtin && (
+                            <Sparkles
+                              size={14}
+                              className="shrink-0 text-glow-2"
+                            />
+                          )
                         )
-                      )
-                    }
-                    onClick={() =>
-                      !active &&
-                      run(() => send({ scriptId: e.id, power: true }))
-                    }
-                  />
-                );
-              })
-            : null}
-        </div>
+                      }
+                      onClick={() =>
+                        !active &&
+                        run(() => send({ scriptId: e.id, power: true }))
+                      }
+                    />
+                  );
+                })}
+              </div>
+            )}
+          />
+        ) : null}
       </Section>
 
       {meta && (
@@ -447,6 +455,16 @@ function Light({
               }}
             />
             {script && (
+              <EffectDefaults
+                scriptId={script.id}
+                name={meta.name}
+                custom={!!script.customDefaults}
+                changed={!isLook(meta, defaultLook(meta), params, colors)}
+                params={params}
+                colors={colors}
+              />
+            )}
+            {script && (
               <div className="border-t border-line pt-5">
                 <SuggestLooks
                   key={script.id}
@@ -474,6 +492,71 @@ function Light({
             )}
           </Card>
         </Section>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Makes the settings shown the effect's defaults everywhere (playlists
+ * included), or goes back to the script's own.
+ */
+function EffectDefaults({
+  scriptId,
+  name,
+  custom,
+  changed,
+  params,
+  colors,
+}: {
+  scriptId: string;
+  name: string;
+  /** Whether the user set defaults of their own. */
+  custom: boolean;
+  /** Whether the settings shown differ from the defaults. */
+  changed: boolean;
+  params: Record<string, unknown>;
+  colors: string[];
+}) {
+  const { reload } = useApp();
+  const { run, busy } = useAction();
+  const path = `/scripts/${encodeURIComponent(scriptId)}/defaults`;
+  if (!custom && !changed) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+      <p className="w-full text-xs text-muted sm:w-auto sm:flex-1">
+        {custom
+          ? `Your own defaults: ${name} starts with them everywhere, playlists included.`
+          : `Make these settings what ${name} starts with everywhere, playlists included.`}
+      </p>
+      {changed && (
+        <Button
+          size="sm"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              await put(path, { params, colors });
+              await reload();
+            }, `${name} starts like this from now on`)
+          }
+        >
+          <Pin size={13} /> Make these the defaults
+        </Button>
+      )}
+      {custom && (
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={busy}
+          onClick={() =>
+            run(async () => {
+              await del(path);
+              await reload();
+            }, `${name} is back to its original defaults`)
+          }
+        >
+          <RotateCcw size={13} /> Original defaults
+        </Button>
       )}
     </div>
   );
@@ -728,19 +811,4 @@ function PresetEditor({
       </div>
     </div>
   );
-}
-
-/** Deep equality of plain JSON values, ignoring key order. */
-function sameJson(a: unknown, b: unknown): boolean {
-  const norm = (v: unknown): unknown =>
-    Array.isArray(v)
-      ? v.map(norm)
-      : v && typeof v === "object"
-        ? Object.fromEntries(
-            Object.entries(v as Record<string, unknown>)
-              .sort(([x], [y]) => (x < y ? -1 : 1))
-              .map(([k, x]) => [k, norm(x)]),
-          )
-        : v;
-  return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 }

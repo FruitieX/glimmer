@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas gift ribbons",
   description: "Wrapped presents with shimmering golden ribbons and bows; a row of gifts gliding along a long string.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "paper1", label: "Paper", default: "#d0102a" },
     { id: "paper2", label: "Paper 2", default: "#0c7a3a" },

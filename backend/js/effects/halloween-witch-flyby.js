@@ -2,6 +2,7 @@ export const meta = {
   name: "Halloween witch flyby",
   description: "A witch on her broomstick sweeps across a big orange moon, leaving a trail of green magic sparkles.",
   category: "Seasonal",
+  season: "Halloween",
   colors: [
     { id: "moon", label: "Moon", default: "#ff9a2a" },
     { id: "magic", label: "Magic", default: "#6aff3a" },

@@ -64,6 +64,10 @@ pub fn routes() -> Router<Server> {
             "/api/scripts/{id}",
             get(script).put(update_script).delete(delete_script),
         )
+        .route(
+            "/api/scripts/{id}/defaults",
+            put(save_effect_defaults).delete(reset_effect_defaults),
+        )
         .route("/api/scripts/{id}/versions/{version}", get(script_version))
         .route("/api/scripts/{id}/restore", post(restore_script))
         .route("/api/ai/generate", post(generate))
@@ -961,6 +965,54 @@ async fn script(State(s): S, headers: HeaderMap, Path(id): Path<String>) -> Resu
     ))
 }
 
+/// Settings and colours to make an effect's defaults.
+#[derive(Deserialize)]
+struct DefaultsBody {
+    #[serde(default)]
+    params: serde_json::Map<String, Value>,
+    /// One `#rrggbb` per colour slot.
+    #[serde(default)]
+    colors: Vec<String>,
+}
+
+async fn save_effect_defaults(
+    State(s): S,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    Json(body): Json<DefaultsBody>,
+) -> Result<Json<db::ScriptInfo>> {
+    s.user(&headers)?;
+    let info = {
+        let db = s.app.db()?;
+        let written = db::script_as_written(&db, &id)?
+            .filter(|i| i.kind == ScriptKind::Effect)
+            .ok_or_else(|| ApiError::not_found("The effect"))?;
+        let d = written
+            .meta
+            .defaults_from(&body.params, &body.colors)
+            .map_err(ApiError::bad)?;
+        db::save_effect_defaults(&db, &id, &d)?;
+        db::script(&db, &id)?.ok_or_else(|| ApiError::not_found("The effect"))?
+    };
+    s.app.changed();
+    Ok(Json(info))
+}
+
+async fn reset_effect_defaults(
+    State(s): S,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Json<db::ScriptInfo>> {
+    s.user(&headers)?;
+    let info = {
+        let db = s.app.db()?;
+        db::save_effect_defaults(&db, &id, &Default::default())?;
+        db::script(&db, &id)?.ok_or_else(|| ApiError::not_found("The effect"))?
+    };
+    s.app.changed();
+    Ok(Json(info))
+}
+
 async fn script_version(
     State(s): S,
     headers: HeaderMap,
@@ -1111,6 +1163,7 @@ async fn delete_script(
             )));
         }
         db::delete_script(&db, &id)?;
+        db::save_effect_defaults(&db, &id, &Default::default())?;
     }
     s.app.changed();
     Ok(Json(json!({})))

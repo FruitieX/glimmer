@@ -2,6 +2,7 @@ export const meta = {
   name: "Halloween jack-o'-lantern",
   description: "The warm, flickering glow of a candle inside a carved pumpkin.",
   category: "Seasonal",
+  season: "Halloween",
   colors: [
     { id: "flame", label: "Candle", default: "#ffc04a" },
     { id: "glow", label: "Pumpkin", default: "#ff5a00" },

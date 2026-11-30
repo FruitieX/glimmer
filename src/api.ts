@@ -40,6 +40,8 @@ export interface Meta {
   params: Record<string, Param>;
   colors: ColorSlot[];
   category?: string;
+  /** The holiday or season of a seasonal effect, e.g. "Christmas". */
+  season?: string;
   antialias?: boolean;
   loops: boolean;
   looks?: EffectLook[];
@@ -51,8 +53,14 @@ export interface ScriptInfo {
   name: string;
   builtin: boolean;
   version: number;
+  /** Meta with the user's own defaults (if any) as the defaults. */
   meta: Meta;
   updated: number;
+  /** The user's own defaults: what differs from the script's. */
+  customDefaults?: {
+    params: Record<string, unknown>;
+    colors: Record<string, string>;
+  };
 }
 
 export interface VersionInfo {

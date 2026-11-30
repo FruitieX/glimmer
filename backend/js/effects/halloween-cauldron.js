@@ -2,6 +2,7 @@ export const meta = {
   name: "Halloween cauldron",
   description: "A witch's cauldron over a crackling fire, its green brew bubbling and steaming purple mist.",
   category: "Seasonal",
+  season: "Halloween",
   colors: [
     { id: "brew", label: "Brew", default: "#3cff4a" },
     { id: "mist", label: "Mist", default: "#a03cff" },

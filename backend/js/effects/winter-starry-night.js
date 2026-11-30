@@ -2,6 +2,7 @@ export const meta = {
   name: "Winter starry night",
   description: "A clear, frosty night sky: stars of every brightness scintillating over a faint Milky Way, with the odd shooting star.",
   category: "Seasonal",
+  season: "Winter",
   colors: [
     { id: "stars", label: "Stars", default: "#e4ecff" },
     { id: "warm", label: "Warm stars", default: "#ffd8a8" },

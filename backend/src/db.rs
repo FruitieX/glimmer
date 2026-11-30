@@ -4,15 +4,15 @@
 use crate::{
     builtin,
     model::{
-        Device, Fixture, FixtureState, Playlist, Preset, ScriptKind, ScriptSource, Settings,
-        Transitions,
+        Device, EffectDefaults, Fixture, FixtureState, Look, Playlist, Preset, ScriptKind,
+        ScriptSource, Settings, Transitions,
     },
     script::{Meta, Scripts},
 };
 use chrono::NaiveDate;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
-use std::path::Path;
+use std::{collections::HashMap, path::Path};
 
 pub type Result<T> = std::result::Result<T, String>;
 
@@ -55,6 +55,7 @@ pub fn open(path: &Path) -> Result<Connection> {
             script_id TEXT NOT NULL REFERENCES scripts(id) ON DELETE CASCADE, version INTEGER NOT NULL,
             source TEXT NOT NULL, note TEXT NOT NULL, author TEXT NOT NULL, created INTEGER NOT NULL,
             PRIMARY KEY(script_id, version));
+         CREATE TABLE IF NOT EXISTS effect_defaults(id TEXT PRIMARY KEY, data TEXT NOT NULL);
          CREATE TABLE IF NOT EXISTS users(sub TEXT PRIMARY KEY, username TEXT NOT NULL, name TEXT NOT NULL, created INTEGER NOT NULL);
          CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, sub TEXT NOT NULL, expires INTEGER NOT NULL);",
     )
@@ -387,8 +388,13 @@ pub struct ScriptInfo {
     pub name: String,
     pub builtin: bool,
     pub version: i64,
+    /// The script's meta, with the user's own defaults (if any) as the
+    /// params' and colour slots' defaults.
     pub meta: Meta,
     pub updated: i64,
+    /// The user's own defaults, when there are any.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub custom_defaults: Option<EffectDefaults>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -415,7 +421,25 @@ fn parse_kind(s: &str) -> ScriptKind {
     }
 }
 
+/// Every script, its meta showing the user's own defaults.
 pub fn scripts(db: &Connection) -> Result<Vec<ScriptInfo>> {
+    let mut defaults = all_effect_defaults(db)?;
+    let mut all = scripts_as_written(db)?;
+    for s in &mut all {
+        if let Some(d) = defaults.remove(&s.id) {
+            s.meta.apply_defaults(&d);
+            s.custom_defaults = Some(d);
+        }
+    }
+    Ok(all)
+}
+
+/// A script's meta as its code declares it, without the user's defaults.
+pub fn script_as_written(db: &Connection, id: &str) -> Result<Option<ScriptInfo>> {
+    Ok(scripts_as_written(db)?.into_iter().find(|s| s.id == id))
+}
+
+fn scripts_as_written(db: &Connection) -> Result<Vec<ScriptInfo>> {
     let mut stmt = db
         .prepare("SELECT id,kind,name,builtin,version,meta,updated FROM scripts ORDER BY builtin DESC, name")
         .map_err(err)?;
@@ -442,6 +466,7 @@ pub fn scripts(db: &Connection) -> Result<Vec<ScriptInfo>> {
             version,
             meta: serde_json::from_str(&meta).unwrap_or_default(),
             updated,
+            custom_defaults: None,
         })
     })
     .collect()
@@ -535,6 +560,75 @@ pub fn delete_script(db: &Connection, id: &str) -> Result<()> {
     db.execute("DELETE FROM scripts WHERE id=?1 AND builtin=0", [id])
         .map_err(err)?;
     Ok(())
+}
+
+// ---- Effect defaults ----
+
+fn all_effect_defaults(db: &Connection) -> Result<HashMap<String, EffectDefaults>> {
+    let mut stmt = db
+        .prepare("SELECT id,data FROM effect_defaults")
+        .map_err(err)?;
+    let rows = stmt
+        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))
+        .map_err(err)?;
+    let mut out = HashMap::new();
+    for row in rows {
+        let (id, data) = row.map_err(err)?;
+        if let Ok(d) = serde_json::from_str(&data) {
+            out.insert(id, d);
+        }
+    }
+    Ok(out)
+}
+
+pub fn effect_defaults(db: &Connection, id: &str) -> Result<Option<EffectDefaults>> {
+    let data: Option<String> = db
+        .query_row("SELECT data FROM effect_defaults WHERE id=?1", [id], |r| {
+            r.get(0)
+        })
+        .optional()
+        .map_err(err)?;
+    Ok(data.and_then(|d| serde_json::from_str(&d).ok()))
+}
+
+/// Stores an effect's own defaults; empty ones go back to the script's.
+pub fn save_effect_defaults(db: &Connection, id: &str, d: &EffectDefaults) -> Result<()> {
+    if d.is_empty() {
+        db.execute("DELETE FROM effect_defaults WHERE id=?1", [id])
+            .map_err(err)?;
+        return Ok(());
+    }
+    db.execute(
+        "INSERT INTO effect_defaults(id,data) VALUES(?1,?2) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
+        params![id, serde_json::to_string(d).map_err(err)?],
+    )
+    .map_err(err)?;
+    Ok(())
+}
+
+/// `look` with the user's defaults for its effect filled in where it has
+/// no settings or colours of its own, so it shows the same everywhere
+/// (lights, movies, homectl) as the app's controls do.
+pub fn with_effect_defaults(db: &Connection, mut look: Look) -> Result<Look> {
+    let Some(d) = effect_defaults(db, &look.script_id)? else {
+        return Ok(look);
+    };
+    if !d.params.is_empty() {
+        if !look.params.is_object() {
+            look.params = serde_json::Value::Object(Default::default());
+        }
+        if let Some(map) = look.params.as_object_mut() {
+            for (k, v) in &d.params {
+                map.entry(k.clone()).or_insert_with(|| v.clone());
+            }
+        }
+    }
+    if !d.colors.is_empty()
+        && let Some(info) = script(db, &look.script_id)?
+    {
+        look.colors = crate::script::full_colors(&info.meta, &look.colors);
+    }
+    Ok(look)
 }
 
 /// Adds built-in scripts, and a new version when the app's copy changed.
@@ -698,6 +792,15 @@ mod tests {
         assert!(script_source(&db, &id, None).unwrap().is_none());
     }
 
+    fn effects_now(db: &Connection) -> Vec<String> {
+        scripts(db)
+            .unwrap()
+            .into_iter()
+            .filter(|s| s.builtin && s.kind == ScriptKind::Effect)
+            .map(|s| s.id)
+            .collect()
+    }
+
     #[test]
     fn builtin_playlists_are_seeded_once() {
         let dir = tempfile::tempdir().unwrap();
@@ -729,7 +832,13 @@ mod tests {
             .into_iter()
             .find(|p| p.id == "everyday")
             .unwrap();
-        assert_eq!(everyday.entries.len(), 28);
+        let all_everyday = crate::playlist::builtins()
+            .into_iter()
+            .find(|b| b.id == "everyday")
+            .unwrap()
+            .scripts(&effects_now(&db))
+            .len();
+        assert_eq!(everyday.entries.len(), all_everyday - 1);
         assert!(!everyday.entries.iter().any(|e| e.script_id == "plasma"));
         let all = playlists(&db).unwrap();
         let halloween = all.iter().find(|p| p.id == "halloween").unwrap();

@@ -2,6 +2,7 @@ export const meta = {
   name: "Juhannus bonfire",
   description: "A midsummer kokko bonfire blazing by the lake, sparks rising into the light night.",
   category: "Seasonal",
+  season: "Juhannus",
   colors: [
     { id: "core", label: "Flame core", default: "#ffd36b" },
     { id: "flame", label: "Flames", default: "#ff5a0a" },

@@ -38,7 +38,11 @@ import { Link, useApp, useRoute } from "../main";
 import { Mirror } from "../components/Mirror";
 import { EffectCard, Thumb } from "../components/EffectCard";
 import { TransitionList } from "../components/TransitionList";
-import { CategoryChips, groupByCategory } from "../components/Categories";
+import {
+  CategoryChips,
+  CategoryGrid,
+  groupByCategory,
+} from "../components/Categories";
 import {
   Badge,
   Button,
@@ -660,32 +664,36 @@ function PlaylistEditor({ playlist }: { playlist: Playlist | null }) {
                   onChange={setCategory}
                   all={false}
                 />
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {(groups.find(([c]) => c === category)?.[1] ?? []).map(
-                    (s) => (
-                      <EffectCard
-                        key={s.id}
-                        script={s}
-                        frames={frames}
-                        layout={layout}
-                        onClick={() => {
-                          setEntries([
-                            ...entries,
-                            {
-                              scriptId: s.id,
-                              presetId: null,
-                              params: {},
-                              colors: [],
-                              durationS: 60,
-                              enabled: true,
-                            },
-                          ]);
-                          setAdding(false);
-                        }}
-                      />
-                    ),
+                <CategoryGrid
+                  category={category}
+                  scripts={groups.find(([c]) => c === category)?.[1] ?? []}
+                  grid={(list) => (
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {list.map((s) => (
+                        <EffectCard
+                          key={s.id}
+                          script={s}
+                          frames={frames}
+                          layout={layout}
+                          onClick={() => {
+                            setEntries([
+                              ...entries,
+                              {
+                                scriptId: s.id,
+                                presetId: null,
+                                params: {},
+                                colors: [],
+                                durationS: 60,
+                                enabled: true,
+                              },
+                            ]);
+                            setAdding(false);
+                          }}
+                        />
+                      ))}
+                    </div>
                   )}
-                </div>
+                />
               </Card>
             ) : (
               <Button size="sm" onClick={() => setAdding(true)}>

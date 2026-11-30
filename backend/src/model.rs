@@ -381,6 +381,26 @@ pub struct Preset {
     pub sort: i64,
 }
 
+/// The user's own defaults for an effect, used wherever it shows without
+/// those settings (picked on its own, in a playlist entry with no settings
+/// of its own, its thumbnail). Holds only what differs from the script's
+/// defaults, so later changes to the others still come through.
+#[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct EffectDefaults {
+    #[serde(default)]
+    pub params: serde_json::Map<String, Value>,
+    /// `#rrggbb` by colour slot id.
+    #[serde(default)]
+    pub colors: std::collections::BTreeMap<String, String>,
+}
+
+impl EffectDefaults {
+    pub fn is_empty(&self) -> bool {
+        self.params.is_empty() && self.colors.is_empty()
+    }
+}
+
 /// One look in a playlist and how long it shows.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]

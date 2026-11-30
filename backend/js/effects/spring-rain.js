@@ -2,6 +2,7 @@ export const meta = {
   name: "Spring rain shower",
   description: "Silvery raindrops streaking down and splashing into rings over fresh green.",
   category: "Seasonal",
+  season: "Spring",
   colors: [
     { id: "rain", label: "Rain", default: "#9fd2ff" },
     { id: "splash", label: "Splashes", default: "#d6f6ff" },

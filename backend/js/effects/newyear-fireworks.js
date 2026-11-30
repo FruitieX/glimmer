@@ -2,6 +2,7 @@ export const meta = {
   name: "New Year fireworks",
   description: "Rockets climbing into the night sky and bursting into fading, falling sparks.",
   category: "Seasonal",
+  season: "New Year",
   colors: [
     { id: "a", label: "Gold", default: "#ffc24a" },
     { id: "b", label: "Red", default: "#ff2d55" },

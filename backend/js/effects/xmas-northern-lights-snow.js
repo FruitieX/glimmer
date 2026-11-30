@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas northern lights",
   description: "Quiet northern lights rippling over a snowy Christmas night while big flakes drift down.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "aurora", label: "Aurora", default: "#1cff80" },
     { id: "upper", label: "Upper glow", default: "#8a3cff" },

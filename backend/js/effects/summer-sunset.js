@@ -2,6 +2,7 @@ export const meta = {
   name: "Summer sunset",
   description: "The sun sinking into a glittering sea under a glowing evening sky.",
   category: "Seasonal",
+  season: "Summer",
   colors: [
     { id: "sun", label: "Sun", default: "#ffd27a" },
     { id: "glow", label: "Sunset glow", default: "#ff5a1f" },

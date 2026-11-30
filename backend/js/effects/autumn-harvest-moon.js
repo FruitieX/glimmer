@@ -2,6 +2,7 @@ export const meta = {
   name: "Autumn harvest moon",
   description: "A big amber harvest moon over a dark spruce treeline, thin clouds drifting across it on a still autumn night.",
   category: "Seasonal",
+  season: "Autumn",
   colors: [
     { id: "moon", label: "Moon", default: "#ffa040" },
     { id: "sky", label: "Sky", default: "#0a0a28" },

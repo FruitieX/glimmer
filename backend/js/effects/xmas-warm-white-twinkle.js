@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas warm white twinkle",
   description: "Classic warm-white fairy lights, each bulb softly breathing on its own with the odd gentle sparkle.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "warm", label: "Warm white", default: "#ffb460" },
     { id: "sparkle", label: "Sparkle", default: "#fff0d8" },

@@ -2,6 +2,7 @@ export const meta = {
   name: "Juhannus midnight sun",
   description: "The midsummer sun skimming a dark lakeside treeline, mirrored in still water.",
   category: "Seasonal",
+  season: "Juhannus",
   colors: [
     { id: "sun", label: "Sun", default: "#ffcf6e" },
     { id: "glow", label: "Horizon", default: "#ff8a5c" },

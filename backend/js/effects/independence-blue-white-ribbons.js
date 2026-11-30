@@ -2,6 +2,7 @@ export const meta = {
   name: "Independence Day ribbons",
   description: "Soft ribbons of Finnish blue and snowy white flowing slowly past each other, like a silk banner in candlelight.",
   category: "Seasonal",
+  season: "Independence Day",
   colors: [
     { id: "blue", label: "Blue", default: "#0a3cb4" },
     { id: "white", label: "White", default: "#f0f4ff" },

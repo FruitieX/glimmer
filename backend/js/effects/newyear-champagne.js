@@ -2,6 +2,7 @@ export const meta = {
   name: "New Year champagne",
   description: "Golden champagne with streams of rising bubbles and midnight sparkles.",
   category: "Seasonal",
+  season: "New Year",
   colors: [
     { id: "wine", label: "Champagne", default: "#c98a1e" },
     { id: "bubble", label: "Bubbles", default: "#fff2c4" },

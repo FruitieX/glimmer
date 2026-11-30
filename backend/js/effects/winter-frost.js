@@ -2,6 +2,7 @@ export const meta = {
   name: "Winter frost",
   description: "Icy frost patterns with crystals catching the light and glinting.",
   category: "Seasonal",
+  season: "Winter",
   colors: [
     { id: "deep", label: "Ice", default: "#0a2f66" },
     { id: "frost", label: "Frost", default: "#9fdcff" },

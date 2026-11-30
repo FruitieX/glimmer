@@ -2,6 +2,7 @@ export const meta = {
   name: "Easter chicks",
   description: "Fluffy yellow chicks hopping across the grass under soft pastel waves.",
   category: "Seasonal",
+  season: "Easter",
   colors: [
     { id: "chick", label: "Chicks", default: "#ffd81a" },
     { id: "beak", label: "Beaks", default: "#ff6a00" },

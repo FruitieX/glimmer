@@ -2,6 +2,7 @@ export const meta = {
   name: "Winter calm snowfall",
   description: "Big soft flakes drifting slowly down a quiet blue evening onto glistening snowbanks. Made for leaving on.",
   category: "Seasonal",
+  season: "Winter",
   colors: [
     { id: "snow", label: "Snow", default: "#f0f6ff" },
     { id: "sky", label: "Sky", default: "#0a1a4a" },

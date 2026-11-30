@@ -2,6 +2,7 @@ export const meta = {
   name: "Christmas advent candles",
   description: "Four advent candles on an evergreen wreath; light one more each Sunday. Calm, softly flickering flames.",
   category: "Seasonal",
+  season: "Christmas",
   colors: [
     { id: "candle", label: "Candles", default: "#c8102a" },
     { id: "flame", label: "Flame", default: "#ffa83a" },

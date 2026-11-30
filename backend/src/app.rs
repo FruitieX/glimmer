@@ -454,7 +454,7 @@ impl App {
         if db::script_source(db, &entry.script_id, None)?.is_none() {
             return Ok(None);
         }
-        Ok(Some(Look {
+        let look = Look {
             script_id: entry.script_id.clone(),
             params: if entry.params.is_object() {
                 entry.params.clone()
@@ -462,7 +462,8 @@ impl App {
                 Value::Object(Default::default())
             },
             colors: entry.colors.clone(),
-        }))
+        };
+        Ok(Some(db::with_effect_defaults(db, look)?))
     }
 
     /// Moves a fixture's playlist on (or starts it) and returns the look to
@@ -846,6 +847,15 @@ impl App {
                 state.preset_id = None;
                 self.runs.lock().map_err(|e| e.to_string())?.remove(id);
             }
+            // A newly picked look shows the user's defaults for its effect
+            // wherever it has no settings of its own.
+            if patch.preset.is_some()
+                || patch.look.is_some()
+                || patch.script_id.is_some()
+                || patch.replace_params
+            {
+                state.look = db::with_effect_defaults(&db, state.look)?;
+            }
             // A playlist starts when picked, and resumes with its next entry
             // when the light comes back on.
             if let Some(playlist) = state.playlist_id.clone()
@@ -1073,6 +1083,50 @@ mod tests {
         // Without params it goes back to the defaults.
         let s = set(&app, json!({"replaceParams": true})).unwrap();
         assert_eq!(s.look.params, json!({}));
+    }
+
+    #[test]
+    fn effects_show_the_users_own_defaults() {
+        let (_dir, app) = app();
+        {
+            let db = app.db().unwrap();
+            let meta = db::script_as_written(&db, "rainbow").unwrap().unwrap().meta;
+            let d = meta
+                .defaults_from(
+                    json!({"speed": 0.5}).as_object().unwrap(),
+                    &crate::script::full_colors(&meta, &[]),
+                )
+                .unwrap();
+            assert_eq!(d.params, *json!({"speed": 0.5}).as_object().unwrap());
+            assert!(d.colors.is_empty(), "unchanged colours aren't stored");
+            db::save_effect_defaults(&db, "rainbow", &d).unwrap();
+            let info = db::script(&db, "rainbow").unwrap().unwrap();
+            assert_eq!(info.meta.params["speed"]["default"], json!(0.5));
+            assert!(info.custom_defaults.is_some());
+        }
+        // Picking the effect, or going back to its defaults, shows them.
+        let s = set(&app, json!({"scriptId": "rainbow"})).unwrap();
+        assert_eq!(s.look.params["speed"], json!(0.5));
+        set(&app, json!({"params": {"speed": 1.0}})).unwrap();
+        let s = set(&app, json!({"replaceParams": true})).unwrap();
+        assert_eq!(s.look.params, json!({"speed": 0.5}));
+        // A look's own settings win.
+        let s = set(
+            &app,
+            json!({"params": {"speed": 0.7}, "replaceParams": true}),
+        )
+        .unwrap();
+        assert_eq!(s.look.params["speed"], json!(0.7));
+        // Back to the script's own defaults.
+        let db = app.db().unwrap();
+        db::save_effect_defaults(&db, "rainbow", &Default::default()).unwrap();
+        assert!(
+            db::script(&db, "rainbow")
+                .unwrap()
+                .unwrap()
+                .custom_defaults
+                .is_none()
+        );
     }
 
     #[test]

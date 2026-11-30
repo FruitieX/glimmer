@@ -2,6 +2,7 @@ export const meta = {
   name: "Autumn falling leaves",
   description: "Red, orange and golden leaves tumbling down on the wind.",
   category: "Seasonal",
+  season: "Autumn",
   colors: [
     { id: "red", label: "Red leaves", default: "#d8240a" },
     { id: "orange", label: "Orange leaves", default: "#ff6e0a" },

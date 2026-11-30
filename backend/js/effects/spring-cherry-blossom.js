@@ -2,6 +2,7 @@ export const meta = {
   name: "Spring cherry blossoms",
   description: "Pink cherry-blossom petals drifting on a spring breeze over a soft sky.",
   category: "Seasonal",
+  season: "Spring",
   colors: [
     { id: "petal", label: "Petals", default: "#ff8fc0" },
     { id: "light", label: "Pale petals", default: "#fff0f6" },

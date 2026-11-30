@@ -2,6 +2,7 @@ export const meta = {
   name: "Halloween lightning storm",
   description: "Rolling purple storm clouds lit by flickering forks of lightning.",
   category: "Seasonal",
+  season: "Halloween",
   colors: [
     { id: "bolt", label: "Lightning", default: "#e4dcff" },
     { id: "flash", label: "Cloud flash", default: "#8a5cff" },

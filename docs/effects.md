@@ -100,6 +100,8 @@ Prefer smooth motion and gentle colour, avoid harsh full-brightness strobing, an
 
 Set `meta.category` to one of: `Basics`, `Gradients & patterns`, `Plasma & flow`, `Nature`, `Particles & physics`, `Simulations & games`, `Fractals`, `Seasonal`, `Images`.
 
+A `Seasonal` effect also sets `meta.season` to the season or holiday it belongs to, which the app groups seasonal effects by: one of `Winter`, `Valentine's`, `Easter`, `Spring`, `Vappu`, `Juhannus`, `Summer`, `Autumn`, `Halloween`, `Independence Day`, `Christmas`, `New Year`.
+
 ### Looks
 
 `meta.looks` lists named variations of the effect that the app offers as one-tap choices, next to "Default" (the defaults themselves). Each look has:

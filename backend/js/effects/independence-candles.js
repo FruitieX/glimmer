@@ -2,6 +2,7 @@ export const meta = {
   name: "Independence Day candles",
   description: "Two calm candles glowing in every window on a still blue winter night.",
   category: "Seasonal",
+  season: "Independence Day",
   colors: [
     { id: "flame", label: "Flame", default: "#ffb648" },
     { id: "candle", label: "Candles", default: "#f4f0ff" },

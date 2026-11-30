@@ -2,6 +2,7 @@ export const meta = {
   name: "Vappu sima",
   description: "A glass of golden May Day sima: streams of fizzy bubbles, a frothy top and raisins bobbing up when it's ready.",
   category: "Seasonal",
+  season: "Vappu",
   colors: [
     { id: "sima", label: "Sima", default: "#ffb412" },
     { id: "light", label: "Light", default: "#fff07a" },

@@ -2,6 +2,7 @@ export const meta = {
   name: "Vappu serpentine",
   description: "Curly paper streamers twirling down through a shower of May Day confetti.",
   category: "Seasonal",
+  season: "Vappu",
   colors: [
     { id: "a", label: "Colour 1", default: "#ff2a6a" },
     { id: "b", label: "Colour 2", default: "#ffd400" },

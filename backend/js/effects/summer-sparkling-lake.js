@@ -2,6 +2,7 @@ export const meta = {
   name: "Summer sparkling lake",
   description: "Clear lake water rippling in the summer sun: soft caustic light and glittering sun glints. Calm.",
   category: "Seasonal",
+  season: "Summer",
   colors: [
     { id: "deep", label: "Deep water", default: "#04406a" },
     { id: "shallow", label: "Shallows", default: "#18b4b0" },

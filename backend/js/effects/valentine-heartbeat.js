@@ -2,6 +2,7 @@ export const meta = {
   name: "Valentine heartbeat",
   description: "A glowing heart beating lub-dub, sending soft pink ripples outwards.",
   category: "Seasonal",
+  season: "Valentine's",
   colors: [
     { id: "heart", label: "Heart", default: "#ff1240" },
     { id: "ripple", label: "Ripples", default: "#ff5c9e" },

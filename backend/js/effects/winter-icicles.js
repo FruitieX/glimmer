@@ -2,6 +2,7 @@ export const meta = {
   name: "Winter icicles",
   description: "Shimmering icicles hanging from the top, slowly dripping meltwater.",
   category: "Seasonal",
+  season: "Winter",
   colors: [
     { id: "ice", label: "Ice", default: "#6cc4ff" },
     { id: "drop", label: "Drops", default: "#e6f7ff" },
