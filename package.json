@@ -25,7 +25,7 @@
     "@fontsource-variable/jetbrains-mono": "5.3.1",
     "@lezer/highlight": "1.2.5",
     "lucide-react": "1.88.0",
-    "radix-ui": "1.8.3",
+    "radix-ui": "1.8.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
