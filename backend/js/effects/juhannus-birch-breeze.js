@@ -31,7 +31,7 @@ export function loop(params) {
 
 export function setup(ctx) {
   const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const s = { wide, trunk: new Float32Array(n), mark: new Float32Array(n), canopy: new Float32Array(n), ph: new Float32Array(n), cyc: new Uint8Array(n), pos: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     s.ph[i] = hash(i, 1);

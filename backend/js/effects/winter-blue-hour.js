@@ -28,8 +28,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const s = { h: new Float32Array(n), ground: new Float32Array(n), off: new Float32Array(n), px: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     if (wide) {

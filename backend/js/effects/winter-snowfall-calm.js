@@ -52,7 +52,7 @@ export function render(ctx, s) {
   const hor = colors[2] || [0.12, 0.23, 0.48];
   const p = (t * params.speed) / PERIOD;
   const sb = params.sky;
-  if (aspect > 2.5) {
+  if (ctx.line) {
     // Along a string: each stretch of a few LEDs has a flake that drifts
     // into view, lingers and melts away, swaying a little as it goes.
     const span = Math.max(1, n - 1);

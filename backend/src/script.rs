@@ -766,6 +766,97 @@ mod tests {
         }
     }
 
+    /// A wide light with real heights: a string zigzagging up a banister,
+    /// the LEDs' heights scattered differently for each seed.
+    fn staircase(seed: u32) -> Vec<[f32; 3]> {
+        (0..127u32)
+            .map(|i| {
+                let x = i as f32 / 126.0;
+                let r = (i * 1000 + seed).wrapping_mul(2654435761) >> 16;
+                [x, 0.45 * x + 0.55 * r as f32 / 65535.0, 0.5]
+            })
+            .collect()
+    }
+
+    #[test]
+    fn only_level_lights_are_lines() {
+        let s = Scripts::new().unwrap();
+        s.register(
+            "e",
+            "export function render(ctx) { ctx.out[0] = ctx.line ? 1 : 0; }",
+        )
+        .unwrap();
+        let level = (0..9).map(|i| [i as f32 / 8.0, 0.5, 0.5]).collect();
+        let hanging = (0..9).map(|i| [0.5, i as f32 / 8.0, 0.5]).collect();
+        for (points, want) in [
+            (level, 1.0),
+            (hanging, 0.0),
+            (staircase(1), 0.0),
+            (vec![[0.5; 3]], 0.0),
+        ] {
+            s.layout("l", &points, 20.0).unwrap();
+            s.create("i", "e", "l", &serde_json::json!({}), &[])
+                .unwrap();
+            let mut out = vec![0.0; points.len() * 3];
+            s.render("i", 0.0, 0.0, &mut out).unwrap();
+            assert_eq!(out[0], want, "{points:?}");
+        }
+    }
+
+    #[test]
+    fn seasonal_effects_use_the_heights_of_wide_lights() {
+        // Plain twinkles, which don't look at positions on any light.
+        const WITHOUT: &[&str] = &["xmas-classic-lights", "xmas-warm-white-twinkle"];
+        for (name, source, _) in crate::builtin::all().filter(|(_, _, t)| !*t) {
+            if WITHOUT.contains(&name) {
+                continue;
+            }
+            let s = Scripts::new().unwrap();
+            let meta = s.register("e", source).unwrap();
+            if meta.category != "Seasonal" {
+                continue;
+            }
+            let colors: Vec<Rgb> = meta
+                .colors
+                .iter()
+                .filter_map(|c| crate::color::parse_hex(&c.default))
+                .collect();
+            // The same light with every LED at another height must differ.
+            let frames = [1, 2].map(|seed| {
+                // Math.random differs per runtime, so make it repeatable.
+                let fixed = format!(
+                    "let __r = 1; Math.random = () => (__r = (__r * 16807) % 2147483647) / 2147483647;\n{source}"
+                );
+                let s = Scripts::new().unwrap();
+                s.register("e", &fixed).unwrap();
+                let l = FixtureLayout {
+                    spacing: Some(0.03),
+                    ..FixtureLayout::plain(staircase(seed), 3.16)
+                };
+                s.fixture_layout("l", &l).unwrap();
+                s.create("i", "e", "l", &serde_json::json!({}), &colors)
+                    .unwrap();
+                let mut all = vec![];
+                for f in 0..80 {
+                    let mut out = vec![0.0; 127 * 3];
+                    s.render("i", f as f64 * 0.25, 0.25, &mut out).unwrap();
+                    all.extend(out);
+                }
+                all
+            });
+            let diff: f32 = frames[0]
+                .iter()
+                .zip(&frames[1])
+                .map(|(a, b)| (a - b).abs())
+                .sum();
+            let light: f32 = frames[0].iter().sum();
+            assert!(
+                diff > 0.04 * light,
+                "{name} ignores heights: {diff} of {light}"
+            );
+        }
+    }
+
     #[test]
     fn builtin_effects_render_at_any_effect_size() {
         let curtain: Vec<[f32; 3]> = (0..210)
@@ -791,6 +882,7 @@ mod tests {
                 for (id, base) in [
                     ("curtain", FixtureLayout::plain(curtain.clone(), 0.95)),
                     ("along", along.clone()),
+                    ("staircase", FixtureLayout::plain(staircase(7), 3.16)),
                 ] {
                     let l = FixtureLayout { scale, ..base };
                     s.fixture_layout(id, &l).unwrap();

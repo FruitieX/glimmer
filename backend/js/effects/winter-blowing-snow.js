@@ -32,8 +32,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   // Around a cylinder, so the snow wraps from one side to the other and
   // the loop is seamless.
   const reps = wide ? Math.max(2, n / 40) : 1;

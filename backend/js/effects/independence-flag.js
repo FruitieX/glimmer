@@ -30,7 +30,7 @@ export function render(ctx) {
   const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
   const blue = colors[0] || [0, 0.21, 0.5];
   const white = colors[1] || [1, 1, 1];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const wv = params.wave;
   const wb = params.brightness;

@@ -31,12 +31,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const core = colors[0] || [1, 0.83, 0.42];
   const flame = colors[1] || [1, 0.35, 0.04];
   const ember = colors[2] || [0.54, 0.06, 0.02];
   const night = colors[3] || [0.16, 0.23, 0.47];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   // Scrolling noise that loops: blend two copies one loop apart.
   const s = fract(p) * SCROLL;

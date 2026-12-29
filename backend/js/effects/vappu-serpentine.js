@@ -31,8 +31,8 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const nc = colors.length || 1;
   // Confetti: short colourful flashes scattered everywhere.

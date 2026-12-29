@@ -30,11 +30,11 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const wine = colors[0] || [0.79, 0.54, 0.12];
   const bubble = colors[1] || [1, 0.95, 0.77];
   const sparkle = colors[2] || [1, 1, 1];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const gl = params.glow;
   for (let i = 0; i < n; i++) {

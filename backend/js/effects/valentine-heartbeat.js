@@ -38,7 +38,7 @@ export function render(ctx) {
   const heart = colors[0] || [1, 0.07, 0.25];
   const ripple = colors[1] || [1, 0.36, 0.62];
   const back = colors[2] || [0.16, 0, 0.06];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const beat = fract((t * params.bpm) / 60);
   // Lub-dub: a strong beat and a softer one just after.
   const env = Math.min(1, pulse(beat, 0.08, 0.06) + 0.75 * pulse(beat, 0.32, 0.07));

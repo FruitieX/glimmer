@@ -89,9 +89,9 @@ function splat(ctx, buf, px, py, rx, ry, r, g, b, wide) {
 }
 
 export function render(ctx, s) {
-  const { n, out, colors, params, aspect, spacing } = ctx;
+  const { n, out, colors, params, spacing } = ctx;
   const dt = Math.min(ctx.dt, 0.1);
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const buf = s.buf;
   // Everything already drawn fades, leaving trails.
   const fade = Math.exp(-dt / (0.12 * params.trails));

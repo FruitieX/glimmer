@@ -31,12 +31,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const rain = colors[0] || [0.62, 0.82, 1];
   const splash = colors[1] || [0.84, 0.96, 1];
   const ground = colors[2] || [0.18, 0.6, 0.29];
   const sky = colors[3] || [0.07, 0.15, 0.29];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const bg = params.background;
   for (let i = 0; i < n; i++) {

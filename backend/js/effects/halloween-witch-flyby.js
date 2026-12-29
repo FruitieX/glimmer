@@ -52,7 +52,7 @@ export function render(ctx, s) {
   const magic = colors[1] || [0.42, 1, 0.23];
   const sky = colors[2] || [0.09, 0.02, 0.17];
   const starC = colors[3] || [0.78, 0.72, 1];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const secs = PERIOD / params.speed;
   const travel = clamp(p / TRAVEL);

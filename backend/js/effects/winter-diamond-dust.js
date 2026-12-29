@@ -29,7 +29,7 @@ export function loop(params) {
 
 export function setup(ctx) {
   const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const s = { off: new Float32Array(n), col: new Float32Array(n), pil: new Float32Array(n), hgt: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     s.off[i] = hash(i, 3) * SLOTS;

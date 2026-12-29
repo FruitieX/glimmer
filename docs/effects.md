@@ -78,6 +78,7 @@ export function render(ctx, state) {
 | `x`, `y`, `z` | `Float32Array`s of LED positions, each normalised to 0..1 across the fixture: `x` left→right, `y` bottom→top, `z` back→front. Flat or unmapped fixtures have 0.5 on unused axes. With a light's effect size (below) they can reach beyond 0..1. |
 | `u`           | `Float32Array`, position along the light, 0 at one end and 1 at the other: the LED order, or the physical order on lights laid out along their length (see below).                                                                              |
 | `aspect`      | Width / height of the fixture before normalisation.                                                                                                                                                                                             |
+| `line`        | True when the light is a level line: `x` varies but every LED has the same `y`. Draw along `x`/`u` then, as a 2D picture would mostly miss the LEDs.                                                                                            |
 | `spacing`     | Typical distance between neighbouring LEDs in the same units as `x`/`y`, e.g. for edges one LED wide.                                                                                                                                           |
 | `t`           | Seconds since the effect started.                                                                                                                                                                                                               |
 | `dt`          | Seconds since the previous frame.                                                                                                                                                                                                               |
@@ -89,6 +90,7 @@ export function render(ctx, state) {
 
 Size features relative to `ctx.spacing` or to the 0..1 world, and don't assume a particular number or density of LEDs:
 
+- Use `ctx.line`, never `aspect`, to choose a one-dimensional version of an effect. A wide light can still have real heights: a string zigzagging up a staircase may be 3:1 and should get the full 2D picture.
 - A light set to "Along its length" (a string zigzagging up a banister, say) arrives as a clean strip: `x` and `u` are each LED's place along its main direction (bottom to top, or left to right when level), `y` and `z` are a flat 0.5, `aspect` is large, and neighbouring LEDs in `u` aren't neighbours in index. Work along `u` (or `x`) there, not along the LED index.
 - Each light has an effect size (0.25–4) that zooms the positions about the centre: at 2, `x`, `y`, `z`, `u` and `spacing` are halved around 0.5 (features look twice as big); at 0.5 they double, so LEDs lie outside 0..1 and more of the effect shows. `aspect` stays. Effects that look things up by position (grids, cells, lookup tables) must clamp or wrap it, e.g. with `tile`. Transitions always see the light at size 1.
 

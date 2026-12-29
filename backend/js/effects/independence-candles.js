@@ -37,7 +37,7 @@ export function render(ctx) {
   const flame = colors[0] || [1, 0.71, 0.28];
   const candle = colors[1] || [0.96, 0.94, 1];
   const night = colors[2] || [0.04, 0.16, 0.43];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = t / PERIOD;
   const th = TAU * p;
   const ct = Math.cos(th), st = Math.sin(th);

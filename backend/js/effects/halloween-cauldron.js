@@ -31,7 +31,7 @@ export function loop(params) {
 
 export function setup(ctx) {
   const { n, x, y, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const s = { wide, pot: new Float32Array(n), rim: new Float32Array(n), fire: new Float32Array(n), bx: new Float32Array(12), by: new Float32Array(12), bk: new Float32Array(12) };
   if (!wide) {
     for (let i = 0; i < n; i++) {

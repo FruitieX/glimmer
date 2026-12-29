@@ -42,7 +42,7 @@ export function loop(params) {
 // The tree doesn't move, so its shape is worked out once per LED.
 export function setup(ctx) {
   const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const s = {
     wide,
     tree: new Float32Array(n),

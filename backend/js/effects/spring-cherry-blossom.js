@@ -30,12 +30,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect } = ctx;
+  const { n, x, y, out, colors, params, t } = ctx;
   const petal = colors[0] || [1, 0.56, 0.75];
   const light = colors[1] || [1, 0.94, 0.96];
   const sky = colors[2] || [0.24, 0.47, 0.78];
   const grass = colors[3] || [0.24, 0.7, 0.24];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.breeze) / PERIOD;
   const bg = params.background;
   // Pale sky above fresh green, both dim so the petals stand out.

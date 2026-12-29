@@ -520,6 +520,7 @@ globalThis.__host = (() => {
       z: l.z,
       u: l.u,
       aspect: l.aspect,
+      line: l.line,
       spacing: l.spacing,
       t: 0,
       dt: 0,
@@ -588,7 +589,10 @@ globalThis.__host = (() => {
         }
         return { x: sx, y: sy, u: su };
       });
-      layouts.set(id, { n, x, y, z, u, aspect, spacing, samples });
+      // A level line: no heights to draw on, so 2D pictures would miss it.
+      const varies = (a) => a.some((v) => Math.abs(v - a[0]) > 1e-3);
+      const line = varies(x) && !varies(y);
+      layouts.set(id, { n, x, y, z, u, aspect, line, spacing, samples });
     },
     create(id, key, layoutId, params, colors) {
       const ns = modules.get(key);

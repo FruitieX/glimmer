@@ -27,8 +27,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const sm = sampler(ctx);
   const s = { wide, a: new Float32Array(n), h: new Float32Array(n), reps: wide ? Math.max(1, n / 60) : 1, gx: Math.max(wide ? sm.su : sm.sx, 1e-3), gy: Math.max(sm.sy, 1e-3) };
   for (let i = 0; i < n; i++) {

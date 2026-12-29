@@ -29,11 +29,11 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const ghost = colors[0] || [0.85, 0.94, 1];
   const glow = colors[1] || [0.36, 1, 0.78];
   const night = colors[2] || [0.1, 0.02, 0.19];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD; // 0..1 over one loop
   const nb = params.night;
   // Background: a slowly breathing purple haze.

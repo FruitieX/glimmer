@@ -45,7 +45,7 @@ export function render(ctx, s) {
   const sky = colors[3] || [0.01, 0.04, 0.12];
   const p = (t * params.speed) / PERIOD;
   const amt = params.aurora;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
 
   if (wide) {
     // Along a string: folds of aurora drifting, and flakes glinting as they pass.

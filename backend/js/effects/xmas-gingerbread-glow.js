@@ -35,7 +35,7 @@ export function loop(params) {
 // gingerbread, icing, window, candy (0/1/2 = none/first/second) and snow.
 export function setup(ctx) {
   const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const s = {
     wide,
     wall: new Float32Array(n),

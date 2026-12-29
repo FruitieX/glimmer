@@ -29,8 +29,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const s = { wide, along: new Float32Array(n), off: new Float32Array(n), ph: new Float32Array(n), led: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     // On a curtain each column is a strand hanging down; along a string the

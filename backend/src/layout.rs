@@ -65,12 +65,23 @@ impl FixtureLayout {
                 })
                 .collect(),
         };
+        // An unmapped string has no shape; tell scripts it's long, as `along` does.
+        let varies = |a: usize| {
+            self.points
+                .iter()
+                .any(|p| (p[a] - self.points[0][a]).abs() > 1e-3)
+        };
+        let aspect = if varies(0) && !varies(1) {
+            self.aspect.max(line_aspect(n))
+        } else {
+            self.aspect
+        };
         ScriptLayout {
             x: self.points.iter().map(|p| zoom(p[0])).collect(),
             y: self.points.iter().map(|p| zoom(p[1])).collect(),
             z: self.points.iter().map(|p| zoom(p[2])).collect(),
             u,
-            aspect: self.aspect,
+            aspect,
             spacing: self.spacing.map(|s| s * k),
         }
     }
@@ -106,6 +117,12 @@ fn normalise(raw: Vec<[f32; 3]>) -> FixtureLayout {
     FixtureLayout::plain(points, aspect)
 }
 
+/// Width / height of a line of `n` LEDs: as if about six LEDs thick, so
+/// effects see a long line (a 120-LED string comes out at 20:1).
+fn line_aspect(n: usize) -> f32 {
+    ((n.max(2) - 1) as f32 / 6.0).max(4.0)
+}
+
 /// Lays a light out as a straight strip along its main direction: the
 /// principal axis of its positions, running bottom → top (or left → right
 /// when it's nearly level, or towards the viewer when it points at them).
@@ -125,9 +142,7 @@ fn along(raw: &[[f32; 3]]) -> FixtureLayout {
     let gaps = (n.max(2) - 1) as f32;
     FixtureLayout {
         points: u.iter().map(|&v| [v, 0.5, 0.5]).collect(),
-        // Treat the strip as about six LEDs thick, so effects see a long
-        // line (a 120-LED string comes out at 20:1).
-        aspect: (gaps / 6.0).max(4.0),
+        aspect: line_aspect(n),
         // The mean gap: projected neighbours can land almost on top of
         // each other, so the nearest one says little.
         spacing: Some(1.0 / gaps),
@@ -492,6 +507,7 @@ mod tests {
         assert_eq!(s.x, [-0.5, 0.5, 1.5]);
         assert_eq!(s.u, [-0.5, 0.5, 1.5]);
         assert_eq!(s.spacing, None);
+        assert_eq!(s.aspect, 4.0);
     }
 
     fn hash(i: usize) -> f32 {

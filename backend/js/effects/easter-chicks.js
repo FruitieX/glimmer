@@ -31,12 +31,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const chick = colors[0] || [1, 0.85, 0.1];
   const beak = colors[1] || [1, 0.42, 0];
   const pa = colors[2] || [1, 0.62, 0.82];
   const pb = colors[3] || [0.6, 0.85, 1];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const bg = params.background;
   const ground = 0.16;

@@ -33,7 +33,7 @@ export function render(ctx) {
   const deep = colors[0] || [0.04, 0.18, 0.4];
   const frost = colors[1] || [0.62, 0.86, 1];
   const glint = colors[2] || [0.96, 0.98, 1];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const th = TAU * p;
   const cx = Math.cos(th) * 0.6, cy = Math.sin(th) * 0.6;

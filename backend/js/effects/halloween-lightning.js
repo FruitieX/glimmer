@@ -38,11 +38,11 @@ function envelope(a) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const bolt = colors[0] || [0.9, 0.86, 1];
   const flashC = colors[1] || [0.54, 0.36, 1];
   const cloud = colors[2] || [0.23, 0.11, 0.37];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const tt = fract(t / PERIOD) * PERIOD;
   const slots = Math.max(1, Math.round((PERIOD * params.strikes) / 60));
   const slotLen = PERIOD / slots;

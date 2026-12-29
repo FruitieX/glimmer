@@ -45,7 +45,7 @@ export function render(ctx, s) {
   const p = (t * params.speed) / PERIOD;
   const fz = params.fizz;
   const nr = params.raisins;
-  if (aspect > 2.5) {
+  if (ctx.line) {
     // Along a string: golden light rippling, bubbles fizzing up as quick
     // glints, raisins drifting slowly as dark spots.
     const span = Math.max(1, n - 1);

@@ -29,8 +29,8 @@ export function loop() {
 const NEAR = 3;
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   // Candles sit in a coarse grid of "windows", a little off centre; each LED
   // knows its nearest few and how many LEDs away they are.
   const sm = sampler(ctx);

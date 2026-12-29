@@ -48,7 +48,7 @@ export function render(ctx, s) {
   const tw = colors[2] || [0.8, 0.88, 1];
   const sky = colors[3] || [0.02, 0.04, 0.18];
   const p = (t * params.speed) / PERIOD;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const R = params.size;
   const rin = R * 0.42;
   // The star's edge from an outer point (R, 0) to the inner corner beside it.

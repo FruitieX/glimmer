@@ -33,7 +33,7 @@ export function render(ctx) {
   const accent = colors[2] || [0.1, 0.7, 0.3];
   // Stripes stack up the height; along a long string they repeat every
   // handful of LEDs instead.
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const sn = wide ? params.stripes * Math.max(1, Math.round(aspect / 3)) : params.stripes;
   const ph = t * params.speed;
   const soft = Math.max(spacing * sn * 0.6, 0.03);

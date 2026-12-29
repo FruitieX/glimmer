@@ -55,7 +55,7 @@ export function render(ctx, s) {
   const sleigh = colors[2] || [1, 0.14, 0.1];
   const deer = colors[3] || [0.7, 0.42, 0.19];
   const starC = colors[4] || [0.85, 0.9, 1];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const q2 = p * 2;
   const c = Math.floor(q2) % 2;

@@ -37,7 +37,7 @@ export function render(ctx, s) {
   const p = (t * params.speed) / PERIOD;
   const sh = params.shimmer;
 
-  if (aspect > 2.5) {
+  if (ctx.line) {
     // Gifts in a row, gliding slowly; each has a ribbon round its middle.
     const size = params.size;
     const shift = p * size * 6; // six gifts pass per loop

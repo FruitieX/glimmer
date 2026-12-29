@@ -28,8 +28,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const sm = sampler(ctx);
   const gx = Math.max(wide ? sm.su : sm.sx, 1e-3), gy = Math.max(sm.sy, 1e-3);
   const s = { wide, col: new Int32Array(n), row: new Float32Array(n), rows: wide ? 1 : Math.round(1 / gy) + 1 };

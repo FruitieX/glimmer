@@ -36,8 +36,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   // Distance in LEDs along the bands' direction: diagonal on a curtain.
   const s = { pos: new Float32Array(n), mid: new Float32Array(n), off: new Float32Array(n) };
   for (let i = 0; i < n; i++) {

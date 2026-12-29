@@ -31,12 +31,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const sun = colors[0] || [1, 0.81, 0.43];
   const glow = colors[1] || [1, 0.54, 0.36];
   const sky = colors[2] || [0.6, 0.48, 0.85];
   const lake = colors[3] || [0.23, 0.35, 0.66];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const br = params.brightness;
   // The sun drifts along the horizon, dipping a little but never setting.

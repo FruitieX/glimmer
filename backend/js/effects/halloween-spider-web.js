@@ -32,7 +32,7 @@ export function loop(params) {
 // Polar coordinates around the web's hub don't change: work them out once.
 export function setup(ctx) {
   const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const s = { wide, r: new Float32Array(n), a: new Float32Array(n), off: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     if (wide) {

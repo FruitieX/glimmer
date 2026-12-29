@@ -30,12 +30,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const fly = colors[0] || [0.78, 1, 0.23];
   const core = colors[1] || [1, 0.96, 0.69];
   const night = colors[2] || [0.02, 0.09, 0.23];
   const grass = colors[3] || [0.05, 0.23, 0.09];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const nb = params.night;
   for (let i = 0; i < n; i++) {

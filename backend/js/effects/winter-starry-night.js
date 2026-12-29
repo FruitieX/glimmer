@@ -30,8 +30,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const s = { wide, pick: new Float32Array(n), mag: new Float32Array(n), c1: new Uint8Array(n), c2: new Uint8Array(n), ph: new Float32Array(n), band: new Float32Array(n), along: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     s.pick[i] = hash(i, 1);

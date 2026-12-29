@@ -30,10 +30,10 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect } = ctx;
+  const { n, x, y, out, colors, params, t } = ctx;
   const ground = colors[3] || [0.16, 0.06, 0.01];
   const leafCols = 3;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   // A dim, warm background glowing a little more near the ground.
   for (let i = 0; i < n; i++) {

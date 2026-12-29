@@ -31,12 +31,12 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect, spacing } = ctx;
+  const { n, x, y, out, colors, params, t, spacing } = ctx;
   const sun = colors[0] || [1, 0.82, 0.48];
   const glow = colors[1] || [1, 0.35, 0.12];
   const sky = colors[2] || [0.23, 0.11, 0.47];
   const sea = colors[3] || [0.04, 0.17, 0.36];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const hz = params.horizon;
   const r = params.size;

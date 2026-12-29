@@ -29,11 +29,11 @@ export function loop(params) {
 }
 
 export function render(ctx) {
-  const { n, x, y, out, colors, params, t, aspect } = ctx;
+  const { n, x, y, out, colors, params, t } = ctx;
   const flame = colors[0] || [1, 0.75, 0.29];
   const glow = colors[1] || [1, 0.35, 0];
   const shadow = colors[2] || [0.17, 0.04, 0.24];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   // Time runs round a circle in noise space so the flicker loops seamlessly.
   const th = (TAU * t * params.speed) / PERIOD;
   const c = Math.cos(th), s = Math.sin(th);

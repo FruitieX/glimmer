@@ -33,8 +33,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const s = { wide: aspect > 2.5, cand: new Int8Array(n), along: new Float32Array(n), shade: new Float32Array(n), berry: new Uint8Array(n), fl: new Float32Array(4), sway: new Float32Array(4) };
+  const { n, x, y, u } = ctx;
+  const s = { wide: ctx.line, cand: new Int8Array(n), along: new Float32Array(n), shade: new Float32Array(n), berry: new Uint8Array(n), fl: new Float32Array(4), sway: new Float32Array(4) };
   for (let i = 0; i < n; i++) {
     s.berry[i] = hash(i, 5) < 0.14 ? 1 : 0;
     s.shade[i] = 0.6 + 0.4 * hash(i, 6);

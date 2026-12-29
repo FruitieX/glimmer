@@ -43,7 +43,7 @@ export function render(ctx, s) {
   const sky = colors[5] || [0.35, 0.66, 0.91];
   const p = (t * params.speed) / PERIOD;
   const count = params.flowers;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   // Each flower opens and closes once or twice per loop, at its own time.
   for (let f = 0; f < count; f++) {
     const cyc = 1 + (f % 2);

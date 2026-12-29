@@ -30,8 +30,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const s = { d: new Float32Array(n), off: new Float32Array(n), kind: new Float32Array(n), size: new Float32Array(n) };
   for (let i = 0; i < n; i++) {
     // Position along the sheen's diagonal sweep.

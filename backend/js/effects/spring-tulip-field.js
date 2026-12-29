@@ -29,8 +29,8 @@ export function loop(params) {
 }
 
 export function setup(ctx) {
-  const { n, x, y, u, aspect } = ctx;
-  const wide = aspect > 2.5;
+  const { n, x, y, u } = ctx;
+  const wide = ctx.line;
   const sm = sampler(ctx);
   // Position in LEDs across the rows, and height.
   const s = { wide, led: new Float32Array(n), h: new Float32Array(n) };

@@ -33,7 +33,7 @@ export function render(ctx) {
   const nc = Math.max(1, Math.min(4, colors.length - 1));
   const bg = colors[4] || [0.08, 0.25, 0.11];
   const p = (t * params.speed) / PERIOD;
-  if (aspect > 2.5) {
+  if (ctx.line) {
     // A row of eggs gliding slowly along, each with a band of another colour.
     const size = params.size;
     const span = Math.max(1, n - 1);

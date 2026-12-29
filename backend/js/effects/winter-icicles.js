@@ -33,7 +33,7 @@ export function render(ctx) {
   const ice = colors[0] || [0.42, 0.77, 1];
   const drop = colors[1] || [0.9, 0.97, 1];
   const sky = colors[2] || [0.02, 0.09, 0.23];
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const p = (t * params.speed) / PERIOD;
   const N = wide ? Math.max(2, Math.round((params.count * aspect) / 12)) : params.count;
   const sb = params.sky;

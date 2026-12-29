@@ -33,7 +33,7 @@ export function render(ctx) {
   const h2 = colors[1] || [1, 0.47, 0.7];
   const bg = colors[2] || [0.16, 0.02, 0.08];
   const p = (t * params.speed) / PERIOD;
-  const wide = aspect > 2.5;
+  const wide = ctx.line;
   const count = params.count;
   const R = params.size;
   for (let i = 0; i < n; i++) {
